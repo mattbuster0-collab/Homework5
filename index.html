@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Matthew Schultz – Portfolio (Assignment 5)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+/* ================================
+   Theme Variables
+   ================================ */
+:root {
+  --bg: #faf9f6;
+  --card: #fff7f2;
+  --muted: #5c5c5c;
+  --text: #2a2a2a;
+  --accent: #ff6b6b;
+  --accent-2: #6c5ce7;
+  --border: #e0cfc2;
+}
+
+body.dark {
+  --bg: #0f172a;
+  --card: #111827;
+  --muted: #94a3b8;
+  --text: #e5e7eb;
+  --accent: #38bdf8;
+  --accent-2: #22c55e;
+  --border: #1f2937;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: system-ui, sans-serif;
+  color: var(--text);
+  background: linear-gradient(180deg, var(--bg) 0%, var(--card) 100%);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  padding-top: 70px; /* Space for fixed header */
+  padding-bottom: 60px; /* Space for fixed footer */
+  transition: background 0.5s ease, color 0.5s ease;
+}
+
+/* ================================
+   Spinner
+   ================================ */
+#spinner {
+  position: fixed;
+  inset: 0;
+  background: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 10000;
+}
+
+#spinner::after {
+  content: "";
+  width: 60px;
+  height: 60px;
+  border: 6px solid var(--border);
+  border-top: 6px solid var(--accent);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+body.loaded #spinner { display: none; }
+
+/* ================================
+   Header & Footer
+   ================================ */
+header, footer {
+  position: fixed;
+  left: 0; right: 0;
+  background: var(--card);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--border);
+  z-index: 1000;
+  flex-shrink: 0;
+}
+
+header { top: 0; }
+footer {
+  bottom: 0;
+  border-top: 1px solid var(--border);
+  border-bottom: none;
+  justify-content: center;
+  color: var(--muted);
+}
+
+.theme-toggle {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 1.2rem;
+}
+.theme-toggle:hover { background: var(--accent-2); }
+
+/* ================================
+   Navigation Bar (Flexbox)
+   ================================ */
+nav.sidebar {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 60px;
+  z-index: 999;
+}
+
+nav.sidebar a {
+  flex-grow: 1;
+  text-align: center;
+  padding: 12px 0;
+  color: var(--accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+nav.sidebar a:hover { background: var(--accent-2); color: #fff; }
+nav.sidebar a.active { font-weight: bold; color: var(--accent-2); }
+
+/* ================================
+   Main Container (Flexbox)
+   ================================ */
+main {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+  padding: 20px;
+  gap: 20px;
+}
+main section {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+section h2 { margin-bottom: 10px; font-size: 1.5rem; }
+
+/* ================================
+   Skills & Projects (Grid + Hover Spin)
+   ================================ */
+.cards-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+}
+.cards-container div {
+  background: #fdfdfd;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  transition: transform 0.4s ease, background 0.3s ease, color 0.3s ease;
+}
+.cards-container div:hover {
+  transform: scale(1.05) rotate(3deg);
+  background: var(--accent);
+  color: #fff;
+}
+body.dark .cards-container div { background: #0b1324; }
+
+/* Fix bullet indentation */
+.cards-container ul {
+  list-style-position: inside;
+  padding-left: 0;
+  margin: 0;
+}
+
+/* Highlighted skill (spanning grid) */
+.cards-container div.featured {
+  grid-column: span 2;
+  grid-row: span 1;
+}
+
+.project-gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 15px;
+}
+.project-gallery figure {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  background: #fdfdfd;
+  transition: transform 0.4s ease;
+}
+.project-gallery figure:hover {
+  transform: scale(1.05) rotate(3deg);
+}
+body.dark .project-gallery figure { background: #0b1324; }
+
+/* ================================
+   Download Button
+   ================================ */
+.download-btn {
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  position: fixed;
+  bottom: 80px;
+  right: 20px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  transition: all 0.3s ease;
+}
+.download-btn:hover {
+  transform: scale(1.05);
+  box-shadow: 0 6px 16px rgba(0,0,0,0.3);
+}
+
+/* ================================
+   Responsive
+   ================================ */
+@media (max-width: 768px) {
+  nav.sidebar { flex-wrap: wrap; }
+  nav.sidebar a { flex: 1 1 50%; }
+}
+@media (max-width: 480px) {
+  nav.sidebar a { flex: 1 1 100%; font-size: 0.9rem; }
+  section h2 { font-size: 1.2rem; }
+}
+</style>
+</head>
+<body>
+<div id="spinner"></div>
+
+<header>
+  <h1>Matthew Schultz</h1>
+  <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+</header>
+
+<nav class="sidebar">
+  <a href="#summary">Summary</a>
+  <a href="#education">Education</a>
+  <a href="#experience">Experience</a>
+  <a href="#skills">Skills</a>
+  <a href="#projects">Projects</a>
+  <a href="#contact">Contact</a>
+</nav>
+
+<a class="download-btn" href="Matthew_Schultz_Resume.pdf" download>📄 Download Resume</a>
+
+<main>
+  <section id="summary">
+    <h2>Summary</h2>
+    <p>Hi! I’m <strong>Matt Schultz</strong>, a student at NAU studying Applied Computer Science. Passionate about <em>web development</em>, problem-solving, and continuous learning.</p>
+  </section>
+
+  <section id="education">
+    <h2>Education</h2>
+    <div class="cards-container">
+      <div>
+        <h3>Northern Arizona University</h3>
+        <p>Bachelor in Applied Computer Science</p>
+        <em>2023 – 2027 (current)</em>
+      </div>
+      <div>
+        <h3>Florence High School</h3>
+        <p>High School Diploma</p>
+        <em>2014 – 2018</em>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <h2>Experience</h2>
+    <div class="cards-container">
+      <div>
+        <h3>NAU – CS212</h3>
+        <p>Web Development Student</p>
+        <em>4 months (current)</em>
+      </div>
+      <div>
+        <h3>Personal Projects</h3>
+        <p>Frontend Practice</p>
+        <em>Ongoing</em>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <h2>Skills</h2>
+    <div class="cards-container">
+      <div class="featured">
+        <h3>Languages</h3>
+        <ul><li>HTML</li><li>CSS</li><li>JavaScript</li><li>Python</li></ul>
+      </div>
+      <div>
+        <h3>Tools</h3>
+        <ul><li>GitHub</li><li>Bootstrap</li><li>VS Code</li></ul>
+      </div>
+      <div>
+        <h3>Soft Skills</h3>
+        <ul><li>Teamwork</li><li>Problem Solving</li><li>Communication</li></ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="projects">
+    <h2>Projects</h2>
+    <div class="project-gallery">
+      <figure>
+        <img src="project1.jpg" alt="Project 1 screenshot" style="width:100%; border-radius:8px;">
+        <figcaption>Random Project Image</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="contact">
+    <h2>Contact</h2>
+    <p>Email: <a href="mailto:mbs348@nau.edu">mbs348@nau.edu</a></p>
+    <p>Phone: <a href="tel:5207057644">520-705-7644</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>&copy; 2025 Matthew Schultz</p>
+</footer>
+
+<script>
+/* Theme toggle */
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const btn = document.querySelector('.theme-toggle');
+  if (document.body.classList.contains('dark')) {
+    btn.textContent = "☀️";
+  } else {
+    btn.textContent = "🌙";
+  }
+}
+
+/* Spinner */
+window.addEventListener("load", () => {
+  document.body.classList.add("loaded");
+});
+
+/* Active link highlight */
+const sections = document.querySelectorAll("main section");
+const navLinks = document.querySelectorAll("nav.sidebar a");
+
+window.addEventListener("scroll", () => {
+  let current = "";
+  sections.forEach(section => {
+    const top = window.scrollY;
+    const offset = section.offsetTop - 120;
+    const height = section.offsetHeight;
+    if (top >= offset && top < offset + height) {
+      current = section.getAttribute("id");
+    }
+  });
+  navLinks.forEach(link => {
+    link.classList.remove("active");
+    if (link.getAttribute("href").includes(current)) {
+      link.classList.add("active");
+    }
+  });
+});
+</script>
+</body>
+</html>
